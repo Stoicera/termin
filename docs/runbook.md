@@ -63,4 +63,11 @@ Rollback and runlog template: SSOT `ai/prompts/deploy-cal.md`.
 - `/` and the short paths redirect to `/sebastian/...` (Traefik `termin-kurz`).
 - Booking test 31.10.: booking → confirmation via Resend delivered (organizer de, attendee in browser language) → slot gone → cancel → cancellation mails → slot free; test booking deleted.
 - Retention: `scripts/retention.sh` → `/opt/termin/scripts/retention.sh`, cron 03:15 UTC on the 1st, deletes bookings 12 months after the appointment (privacy notices stoicera.com and Werkbank).
+- 2026-11-23: five more types (`website`, `bid-desk`, `sicherheit`, `fernwartung`, `kunden`), required field `quelle`, see SSOT runlog.
+
+## State 2026-12-10 — public choice reduced to five
+
+- Public on `/sebastian` (position): `erstgespraech` 50, `website` 40, `demo-kfz-digital` 30, `demo-mealtime` 20, `sicherheit` 10.
+- Hidden (`hidden = true`, position 0; direct links still book, bookings untouched): `demo-wachsam` (until Tor W), `bid-desk`, `fernwartung`, `kunden`.
+- Done by one SQL UPDATE in a transaction inside `cal-db` (scoped to user `sebastian`); backup before: `/var/backups/termin/cal-pre-eventtypes-20261210T211707Z.dump` (sha256 `5f6c2071…`). Rollback: set `hidden = false` and the old positions (erstgespraech 90, website 80, demo-kfz-digital 70, bid-desk 60, demo-mealtime 50, demo-wachsam 40 hidden, sicherheit 30, fernwartung 20, kunden 10) or `pg_restore` the dump.
 - Open: booking page footer says "Cal.diy's Terms" (upstream string; links point to stoicera.com) — set the app name at the next monthly rebuild; M3 Trivy findings (rebuild, next-auth 4.24.15).
