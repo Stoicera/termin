@@ -71,3 +71,12 @@ Rollback and runlog template: SSOT `ai/prompts/deploy-cal.md`.
 - Hidden (`hidden = true`, position 0; direct links still book, bookings untouched): `demo-wachsam` (until Tor W), `bid-desk`, `fernwartung`, `kunden`.
 - Done by one SQL UPDATE in a transaction inside `cal-db` (scoped to user `sebastian`); backup before: `/var/backups/termin/cal-pre-eventtypes-20261210T211707Z.dump` (sha256 `5f6c2071…`). Rollback: set `hidden = false` and the old positions (erstgespraech 90, website 80, demo-kfz-digital 70, bid-desk 60, demo-mealtime 50, demo-wachsam 40 hidden, sicherheit 30, fernwartung 20, kunden 10) or `pg_restore` the dump.
 - Open: booking page footer says "Cal.diy's Terms" (upstream string; links point to stoicera.com) — set the app name at the next monthly rebuild; M3 Trivy findings (rebuild, next-auth 4.24.15).
+
+## State 2026-12-10 (22:45) — second account `raphael`
+
+- Created in Admin → Users → Add (role User, locale de, Europe/Vienna, no password). No Cal Pro feature is involved; the user sees only his own bookings.
+- Prepared by one SQL transaction in `cal-db`: schedule "Geschäftszeiten" (copy of Mon–Fri 09–12 and 14–16), event type `erstgespraech` as a hidden copy of Sebastian's (direct link `/raphael/erstgespraech` books), onboarding marked complete, e-mail marked verified. Backup before: `/var/backups/termin/cal-pre-raphael-user-20261210T214218Z.dump`.
+- Cloudflare Access "Termin (Cal) Anmeldung und Verwaltung" allows every @stoicera.com address by one-time PIN, so no Access change was needed.
+- Human steps (Raphael): set a password via `/auth/forgot-password` (untested for an account without a password; fallback Admin → Users → Reset password), 2FA, connect his calendar, avatar, adjust hours, then unhide the event type. Until the calendar is connected Cal checks no conflicts for him.
+- Rollback: Admin → Users → raphael → Delete, or `pg_restore` the dump.
+- Still open: the image was built once (27.10.); rebuild and add a scheduled monthly build (covers M3 and the footer string).
